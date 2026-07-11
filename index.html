@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanzae — كنز</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Fredoka:wght@500;600;700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#C8102E; --red-dk:#9E0C24; --red-soft:#FBE9EC;
+    --ink:#1B1A18; --ink-2:#6B6660; --line:#EDEAE4; --line-2:#E3DED6;
+    --paper:#FFFFFF; --paper-2:#FAF8F5; --gold:#B98A2E;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:74px;-webkit-font-smoothing:antialiased}
+  body[dir=rtl]{font-family:'Tajawal',sans-serif}
+  .serif{font-family:'Cormorant Garamond',serif}
+  body[dir=rtl] .serif{font-family:'Amiri',serif}
+  img{display:block}
+  button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}
+  a{text-decoration:none;color:inherit}
+  ::placeholder{color:#A8A29A}
+
+  #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:28px;text-align:center;padding:24px;background:var(--paper);transition:opacity .5s}
+  .kmark{font-family:'Fredoka',sans-serif;font-size:clamp(52px,15vw,96px);font-weight:600;
+    letter-spacing:.005em;line-height:1;color:var(--ink);animation:rise .8s ease .05s backwards}
+  .kmark .dot{color:var(--red)}
+  .kar{font-family:'Amiri',serif;font-size:26px;color:var(--ink-2);letter-spacing:.2em;animation:rise .8s ease .25s backwards}
+  .kline{width:44px;height:2px;background:var(--red);animation:grow .7s ease .5s backwards}
+  .ktag{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-2);animation:rise .8s ease .5s backwards}
+  .langrow{display:flex;gap:14px;margin-top:6px;animation:rise .8s ease .7s backwards}
+  .langbtn{border:1px solid var(--line-2);border-radius:10px;padding:15px 30px;min-width:150px;transition:.2s}
+  .langbtn:hover{border-color:var(--red);color:var(--red)}
+  .langbtn .big{font-size:22px}
+  .langbtn .big.ar{font-family:'Amiri',serif}
+  .langbtn .sub{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);margin-top:5px}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes grow{from{width:0}to{width:44px}}
+
+  #app{display:none}
+  header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .hwrap{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+  .wordmark{font-family:'Fredoka',sans-serif;font-size:27px;font-weight:600;letter-spacing:.005em}
+  .wordmark .dot{color:var(--red)}
+  body[dir=rtl] .wordmark{font-family:'Amiri',serif;font-size:23px}
+  .rate{margin-inline-start:auto;font-size:11px;color:var(--ink-2);border:1px solid var(--line-2);border-radius:10px;padding:5px 11px;white-space:nowrap}
+  .rate b{color:var(--ink)}
+  .langtog{border:1px solid var(--line-2);border-radius:10px;padding:6px 12px;font-size:12px;transition:.2s;flex-shrink:0}
+  .langtog:hover{border-color:var(--red);color:var(--red)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+  .searchrow{margin-top:16px;position:relative}
+  #searchbox{width:100%;background:var(--paper-2);border:1px solid var(--line-2);border-radius:12px;
+    padding:13px 18px 13px 44px;color:var(--ink);font-size:15px;font-family:inherit}
+  body[dir=rtl] #searchbox{padding:13px 44px 13px 18px}
+  #searchbox:focus{outline:none;border-color:var(--red)}
+  .searchicon{position:absolute;inset-inline-start:15px;top:0;bottom:0;display:flex;align-items:center;
+    font-size:18px;pointer-events:none;z-index:2}
+  .searchicon.hide{display:none}
+  /* flipping placeholder overlay */
+  .searchghost{position:absolute;inset-inline-start:44px;top:0;bottom:0;display:flex;align-items:center;gap:5px;
+    pointer-events:none;color:var(--ink);font-size:15px;overflow:hidden}
+  .searchghost.hide{display:none}
+  .sgstatic{flex-shrink:0;font-weight:600}
+  .sgflipwrap{position:relative;height:20px;overflow:hidden;display:inline-block}
+  .sgword{display:block;height:20px;line-height:20px;color:#9C948A;font-weight:400;white-space:nowrap;
+    animation:flipword .5s ease}
+  @keyframes flipword{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  body[dir=rtl] .searchghost{inset-inline-start:auto;inset-inline-end:44px}
+
+  .rail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 0 6px}
+  @media(min-width:720px){.rail{grid-template-columns:repeat(6,1fr)}}
+  .cattile{position:relative;background:#fff;border:1px solid var(--line-2);border-radius:16px;overflow:hidden;
+    transition:.18s;cursor:pointer;aspect-ratio:1/1.05;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:6px;padding:10px 6px;
+    box-shadow:0 6px 18px rgba(27,26,24,.13)}
+  .cattile .cicon{width:52px;height:52px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.16));transition:.2s}
+  .cattile .cicon svg{width:100%;height:100%;display:block}
+  .cattile:hover .cicon{transform:translateY(-2px) scale(1.06)}
+  .cattile .clab{color:var(--ink);font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;
+    line-height:1.1;text-align:center}
+  body[dir=rtl] .cattile .clab{font-family:'Tajawal',sans-serif;font-weight:700}
+  .cattile.on{border-color:var(--red);box-shadow:0 0 0 1.5px var(--red),0 4px 12px rgba(200,16,46,.14)}
+  .cattile.on .clab{color:var(--red)}
+  .cattile:not(.on):hover{border-color:var(--red);box-shadow:0 10px 24px rgba(27,26,24,.18)}
+
+  .hero{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:8px;cursor:pointer;
+    display:grid;grid-template-columns:1.15fr 1fr;min-height:230px;background:var(--paper-2)}
+  .hero .himg{position:relative;overflow:hidden;background:#EFE9E1}
+  .hero .himg img{width:100%;height:100%;object-fit:cover;min-height:230px}
+  .hero .hmeta{padding:26px 26px;display:flex;flex-direction:column;justify-content:center}
+  .hero .heye{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+  .hero .httl{font-size:26px;line-height:1.18;font-weight:500}
+  .hero .hprice{font-size:24px;color:var(--ink);margin-top:14px}
+  .hero .hstore{font-size:13px;color:var(--ink-2);margin-top:8px}
+  @media(max-width:640px){.hero{grid-template-columns:1fr}.hero .himg img{min-height:220px}.hero .hmeta{padding:20px}}
+
+  .sectrow{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 4px}
+  .secttl{font-size:24px;font-weight:500}
+  .sectcount{font-size:12px;color:var(--ink-2)}
+  .sectbar{width:34px;height:2px;background:var(--red);margin:8px 0 16px}
+
+  #grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-bottom:20px}
+  @media(min-width:720px){#grid{grid-template-columns:repeat(4,1fr);gap:14px}}
+  .card{border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;background:var(--paper);
+    transition:.2s;animation:rise .4s ease backwards}
+  .card:hover{border-color:var(--line-2);box-shadow:0 10px 30px rgba(27,26,24,.09);transform:translateY(-3px)}
+  .card .ph{position:relative;aspect-ratio:1/1;background:#EFE9E1;overflow:hidden}
+  .card .ph img{width:100%;height:100%;object-fit:cover;transition:.4s}
+  .card:hover .ph img{transform:scale(1.04)}
+  .tagchip{position:absolute;top:7px;inset-inline-start:7px;background:rgba(255,255,255,.94);
+    font-size:10px;font-weight:600;border-radius:10px;padding:2px 7px;color:var(--ink)}
+  .vchip{position:absolute;top:7px;inset-inline-end:7px;background:var(--red);color:#fff;
+    font-size:9.5px;font-weight:600;border-radius:10px;padding:2px 6px;letter-spacing:.02em}
+  .card .body{padding:9px 10px 11px}
+  .card .cttl{font-size:12px;line-height:1.3;min-height:31px;font-weight:500;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .cprice{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-top:4px}
+  body[dir=rtl] .card .cprice{font-family:'Amiri',serif}
+  .card .cstore{font-size:10.5px;color:var(--ink-2);margin-top:5px;display:flex;justify-content:space-between;gap:6px}
+  .card .cstore span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #empty{grid-column:1/-1;text-align:center;color:var(--ink-2);padding:56px 0}
+  #empty .es{font-family:'Cormorant Garamond',serif;font-size:40px;color:var(--red);margin-bottom:8px}
+
+  #nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+  .navb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink-2);padding:4px 12px;transition:.15s}
+  .navb.on{color:var(--red)}
+  .navb .ic{font-size:18px}
+  .navadd{margin-top:-20px}
+  .navadd .ic{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 16px rgba(200,16,46,.34)}
+
+  #overlay{position:fixed;inset:0;z-index:60;background:rgba(27,26,24,.42);backdrop-filter:blur(3px);
+    display:none;align-items:flex-end;justify-content:center}
+  #sheet{background:var(--paper);border-radius:14px 14px 0 0;width:min(680px,100%);max-height:93vh;
+    overflow-y:auto;animation:rise .3s ease}
+  #sheet .hero2{position:relative;aspect-ratio:4/3;max-height:340px;background:#EFE9E1}
+  #sheet .hero2 img{width:100%;height:100%;object-fit:cover}
+  #xbtn{position:absolute;top:14px;inset-inline-end:14px;width:36px;height:36px;border-radius:50%;
+    background:rgba(255,255,255,.95);color:var(--ink);font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+  .sbody{padding:20px 22px 30px}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tag{border:1px solid var(--line-2);color:var(--ink-2);font-size:12px;border-radius:10px;padding:4px 11px}
+  .tag.red{background:var(--red);color:#fff;border:none;font-weight:600}
+  #dttl{font-size:27px;font-weight:500;line-height:1.25}
+  #dprice{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;margin:8px 0 2px}
+  body[dir=rtl] #dprice{font-family:'Amiri',serif}
+  #dmeta{font-size:12px;color:var(--ink-2)}
+  #ddesc{font-size:14.5px;color:#4A4640;line-height:1.7;margin-top:14px}
+  .storecard{margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--paper-2)}
+  .srow{display:flex;align-items:center;gap:12px}
+  .savatar{width:46px;height:46px;border-radius:8px;background:var(--red);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;flex-shrink:0}
+  .sname{font-weight:600;font-size:15.5px}
+  .sname .v{color:var(--red);font-size:12px;font-weight:500}
+  .sarea{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+  .cbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .callbtn{flex:1;min-width:190px;text-align:center;background:var(--red);color:#fff;font-weight:600;
+    font-size:14px;border-radius:12px;padding:13px 0;transition:.18s}
+  .callbtn:hover{background:var(--red-dk)}
+  .wabtn{text-align:center;border:1px solid var(--line-2);color:var(--ink);font-weight:500;font-size:14px;
+    border-radius:12px;padding:13px 16px;transition:.18s}
+  .wabtn:hover{border-color:var(--red);color:var(--red)}
+  .morettl{font-size:11.5px;color:var(--ink-2);letter-spacing:.14em;text-transform:uppercase;margin:22px 0 10px}
+  #more{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+  .mini{flex-shrink:0;width:150px;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s}
+  .mini:hover{border-color:var(--red)}
+  .mini img{width:100%;aspect-ratio:1/1;object-fit:cover}
+  .mini .mb{padding:8px 10px 10px}
+  .mini .mt{font-size:11.5px;line-height:1.3;min-height:30px}
+  .mini .mp{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;margin-top:4px}
+  body[dir=rtl] .mini .mp{font-family:'Amiri',serif}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<script>
+const IMG={
+  necklace:["https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&q=80&auto=format&fit=crop"],
+  ringbox:["https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&q=80&auto=format&fit=crop"],
+  diamond:["https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900&q=80&auto=format&fit=crop"],
+  goldring:["https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=900&q=80&auto=format&fit=crop"],
+  bands:["https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=900&q=80&auto=format&fit=crop"],
+  gems:["https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=900&q=80&auto=format&fit=crop"],
+  goldmix:["https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=900&q=80&auto=format&fit=crop"],
+  earrings:["https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=900&q=80&auto=format&fit=crop"],
+  pearls:["https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=900&q=80&auto=format&fit=crop"],
+  bar:["https://images.unsplash.com/photo-1589674781759-c21c37956a44?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1610375461246-83df859d849d?w=900&q=80&auto=format&fit=crop"],
+  bracelet:["https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=900&q=80&auto=format&fit=crop"],
+  watch:["https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=900&q=80&auto=format&fit=crop"],
+  watch2:["https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?w=900&q=80&auto=format&fit=crop"],
+  watch3:["https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?w=900&q=80&auto=format&fit=crop","https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?w=900&q=80&auto=format&fit=crop"]
+};
+
+const STORES={
+  alnoor:{en:"Al Noor Jewellery",ar:"مجوهرات النور",phone:"+971 4 226 4410",wa:"97142264410",area:{en:"Deira Gold Souk, Shop 14",ar:"سوق الذهب ديرة، محل ١٤"},v:true},
+  bait:{en:"Bait Al Dahab",ar:"بيت الذهب",phone:"+971 50 882 3391",wa:"971508823391",area:{en:"Gold Souk Extension, Deira",ar:"امتداد سوق الذهب، ديرة"},v:true},
+  lulwa:{en:"Lulwa Gems",ar:"جواهر لولوة",phone:"+971 55 641 2287",wa:"971556412287",area:{en:"Meena Bazaar, Bur Dubai",ar:"مينا بازار، بر دبي"},v:false},
+  sikka:{en:"Sikka Gold Trading",ar:"سكة لتجارة الذهب",phone:"+971 4 235 7768",wa:"97142357768",area:{en:"Gold & Diamond Park",ar:"مجمع الذهب والألماس"},v:true},
+  waqti:{en:"Al Waqti Watches",ar:"الوقتي للساعات",phone:"+971 4 351 9922",wa:"97143519922",area:{en:"Dubai Mall, Ground Floor",ar:"دبي مول، الطابق الأرضي"},v:true}
+};
+
+const ITEMS=[
+ {id:1,cat:"diamonds",k:18,w:14,p:24500,s:"lulwa",days:0,img:IMG.necklace,feat:true,t:{en:"Diamond Solitaire Necklace — 1.0ct, 18K White Gold",ar:"قلادة سوليتير ألماس — ١ قيراط، ذهب أبيض عيار ١٨"},d:{en:"Certified 1.0ct round brilliant pendant on an 18K white gold chain.",ar:"دلاية ألماس ١ قيراط بشهادة على سلسلة ذهب أبيض عيار ١٨."}},
+ {id:2,cat:"rings",k:18,w:4.2,p:6750,s:"lulwa",days:2,img:IMG.ringbox,t:{en:"Diamond Solitaire Ring — 0.50ct, 18K",ar:"خاتم سوليتير ألماس — ٠٫٥٠ قيراط، عيار ١٨"},d:{en:"GIA-certified 0.50ct round brilliant, F color, VS1. In original box.",ar:"ألماسة ٠٫٥٠ قيراط بشهادة GIA، لون F، نقاء VS1."}},
+ {id:3,cat:"diamonds",k:18,w:5.1,p:11900,s:"lulwa",days:1,img:IMG.diamond,t:{en:"Halo Diamond Engagement Ring — 0.75ct",ar:"خاتم خطوبة ألماس هالو — ٠٫٧٥ قيراط"},d:{en:"0.75ct center stone, halo setting, 18K white gold band.",ar:"فص مركزي ٠٫٧٥ قيراط بتركيب هالو وإطار ذهب أبيض عيار ١٨."}},
+ {id:4,cat:"watches",k:0,w:0,p:112000,s:"waqti",days:0,img:IMG.watch,t:{en:"Rolex Submariner — Steel, Black Dial",ar:"رولكس سبمارينر — ستيل، ميناء أسود"},d:{en:"Rolex Submariner Date, 41mm, box and papers, unworn.",ar:"رولكس سبمارينر ديت، ٤١ ملم، مع العلبة والأوراق، جديدة."}},
+ {id:5,cat:"watches",k:0,w:0,p:68000,s:"waqti",days:1,img:IMG.watch2,t:{en:"Omega Speedmaster Moonwatch",ar:"أوميغا سبيدماستر مونواتش"},d:{en:"Omega Speedmaster Professional, full set.",ar:"أوميغا سبيدماستر بروفيشنال، مع الطقم الكامل."}},
+ {id:6,cat:"watches",k:0,w:0,p:39500,s:"waqti",days:3,img:IMG.watch3,t:{en:"Cartier Santos — Medium, Steel",ar:"كارتييه سانتوس — وسط، ستيل"},d:{en:"Cartier Santos de Cartier, medium model, interchangeable strap.",ar:"كارتييه سانتوس، موديل وسط، سوار قابل للتبديل."}},
+ {id:7,cat:"bars",k:24,w:50,p:20100,s:"sikka",days:0,img:IMG.bar,t:{en:"24K Gold Bar 50g — Sealed & Certified",ar:"سبيكة ذهب عيار ٢٤ — ٥٠ جم مختومة"},d:{en:"Sealed 999.9 fine gold bar with assay certificate.",ar:"سبيكة ذهب نقي ٩٩٩٫٩ مختومة مع شهادة فحص."}},
+ {id:8,cat:"rings",k:21,w:15,p:6300,s:"alnoor",days:1,img:IMG.bands,t:{en:"Wedding Band Pair — Classic 21K",ar:"زوج محابس زواج — كلاسيك عيار ٢١"},d:{en:"Matching pair of solid 21K wedding bands, comfort fit.",ar:"زوج محابس زواج عيار ٢١ متطابقة ومريحة اللبس."}},
+ {id:9,cat:"sets",k:22,w:85,p:28900,s:"alnoor",days:0,img:IMG.goldmix,t:{en:"Emirati Bridal Set — Necklace, Earrings & Tikka",ar:"طقم عرايس إماراتي — قلادة وأقراط وتِكّة"},d:{en:"Handcrafted 22K bridal set in the classic Emirati style.",ar:"طقم عرايس عيار ٢٢ مشغول يدويًا على الطراز الإماراتي."}},
+ {id:10,cat:"earrings",k:18,w:8.2,p:4750,s:"bait",days:1,img:IMG.earrings,t:{en:"Gemstone Drop Earrings — 18K",ar:"أقراط متدلية بأحجار كريمة — عيار ١٨"},d:{en:"18K drop earrings set with natural gemstones.",ar:"أقراط متدلية عيار ١٨ مرصّعة بأحجار كريمة طبيعية."}},
+ {id:11,cat:"earrings",k:21,w:9.5,p:3350,s:"bait",days:3,img:IMG.pearls,t:{en:"Pearl & Gold Earrings — 21K",ar:"أقراط لؤلؤ وذهب — عيار ٢١"},d:{en:"Cultured pearls on 21K gold settings.",ar:"لؤلؤ مستزرع على قواعد ذهب عيار ٢١."}},
+ {id:12,cat:"rings",k:22,w:12,p:4600,s:"alnoor",days:6,img:IMG.goldring,t:{en:"Men's Signet Ring — 22K",ar:"خاتم رجالي — عيار ٢٢"},d:{en:"Heavy men's signet ring, matte finish, polished edge.",ar:"خاتم رجالي ثقيل بلمسة مطفية وحواف لامعة."}},
+ {id:13,cat:"bracelets",k:18,w:11,p:8200,s:"lulwa",days:4,img:IMG.bracelet,t:{en:"Rose Gold Tennis Bracelet — 18K, 1.2ct",ar:"سوار تنس ذهب وردي — عيار ١٨، ١٫٢ قيراط"},d:{en:"18K rose gold tennis bracelet set with 1.2ct of diamonds.",ar:"سوار تنس ذهب وردي عيار ١٨ مرصّع بألماس ١٫٢ قيراط."}},
+ {id:14,cat:"bars",k:24,w:100,p:40050,s:"sikka",days:1,img:IMG.bar,t:{en:"24K Gold Bar 100g — Investment Grade",ar:"سبيكة ذهب عيار ٢٤ — ١٠٠ جم استثمارية"},d:{en:"100g investment-grade sealed bar, 999.9 purity.",ar:"سبيكة استثمارية ١٠٠ جم بنقاء ٩٩٩٫٩."}},
+ {id:15,cat:"bangles",k:21,w:42,p:13400,s:"bait",days:1,img:IMG.goldmix,t:{en:"Kuwaiti Bangle Pair — Engraved 21K",ar:"زوج غوايش كويتية — نقش عيار ٢١"},d:{en:"Pair of solid 21K bangles with traditional engraving.",ar:"زوج غوايش عيار ٢١ بنقش كويتي تقليدي."}},
+ {id:16,cat:"necklaces",k:22,w:28,p:9800,s:"alnoor",days:3,img:IMG.gems,t:{en:"22K Rope Chain Necklace — 55cm",ar:"قلادة سلسلة مضفورة عيار ٢٢ — ٥٥ سم"},d:{en:"Solid rope chain, 55cm, secure lobster clasp.",ar:"سلسلة مضفورة متينة ٥٥ سم مع قفل آمن."}},
+ {id:17,cat:"necklaces",k:21,w:34,p:11200,s:"bait",days:2,img:IMG.necklace,t:{en:"21K Gold Choker — Contemporary",ar:"تشوكر ذهب عيار ٢١ — عصري"},d:{en:"Contemporary 21K gold choker, statement everyday piece.",ar:"تشوكر ذهب عيار ٢١ عصري، قطعة يومية مميزة."}},
+ {id:18,cat:"sets",k:21,w:61,p:19700,s:"bait",days:7,img:IMG.gems,t:{en:"Half Set — Necklace & Earrings, 21K",ar:"نص طقم — قلادة وأقراط عيار ٢١"},d:{en:"Elegant half set with floral motif.",ar:"نص طقم أنيق بنقشة زهور."}},
+ {id:19,cat:"bracelets",k:22,w:19,p:7300,s:"alnoor",days:2,img:IMG.bracelet,t:{en:"22K Gold Cuff Bracelet",ar:"سوار كف ذهب عيار ٢٢"},d:{en:"Solid 22K gold cuff, polished finish.",ar:"سوار كف ذهب عيار ٢٢ سادة بلمسة لامعة."}},
+ {id:20,cat:"diamonds",k:18,w:6,p:15600,s:"lulwa",days:1,img:IMG.gems,t:{en:"Diamond Stud Earrings — 1.0ct total",ar:"أقراط ألماس — ١ قيراط إجمالي"},d:{en:"Pair of round brilliant diamond studs, 1.0ct total, 18K.",ar:"زوج أقراط ألماس مستدير، ١ قيراط إجمالي، عيار ١٨."}}
+];
+
+const ICONS={
+ diamonds:`<svg viewBox="0 0 64 64"><defs><linearGradient id="d1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4FBFF"/><stop offset="1" stop-color="#7FBEE4"/></linearGradient><linearGradient id="d2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFEBFB"/><stop offset="1" stop-color="#4E93BE"/></linearGradient><linearGradient id="d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE4F7"/><stop offset="1" stop-color="#2F6E96"/></linearGradient></defs><path d="M20 12h24l10 12-22 30L10 24z" fill="url(#d3)"/><path d="M20 12l5 12h14l5-12z" fill="url(#d1)"/><path d="M10 24h14l1 12z" fill="url(#d2)"/><path d="M54 24H40l-1 12z" fill="#3C7EA8"/><path d="M25 24h14l-7 30z" fill="url(#d2)"/><path d="M20 12h11l-6 12z" fill="#fff" opacity=".55"/><path d="M25 24h7l0 26z" fill="#EAF6FF" opacity=".45"/></svg>`,
+ rings:`<svg viewBox="0 0 64 64"><defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCEFC0"/><stop offset=".5" stop-color="#E3B948"/><stop offset="1" stop-color="#A9760D"/></linearGradient><radialGradient id="rgem" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#6FB0DA"/></radialGradient></defs><ellipse cx="32" cy="42" rx="17" ry="17" fill="none" stroke="url(#rg1)" stroke-width="7"/><ellipse cx="32" cy="42" rx="17" ry="17" fill="none" stroke="#fff" stroke-width="1.4" opacity=".4"/><path d="M22 20l4-8h12l4 8-10 8z" fill="url(#rg1)"/><path d="M32 12l6 8-6 8-6-8z" fill="url(#rgem)" stroke="#4E93BE" stroke-width="1"/><path d="M26 12h12l-6 8z" fill="#fff" opacity=".7"/></svg>`,
+ necklaces:`<svg viewBox="0 0 64 64"><defs><linearGradient id="ng1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCEFC0"/><stop offset="1" stop-color="#B8860B"/></linearGradient><radialGradient id="npd" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FF6B84"/><stop offset="1" stop-color="#C8102E"/></radialGradient></defs><path d="M13 13c0 22 9 30 19 30s19-8 19-30" fill="none" stroke="url(#ng1)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray=".2 5.4"/><path d="M32 43l-6 8h12z" fill="url(#ng1)"/><circle cx="32" cy="53" r="6" fill="url(#npd)"/><circle cx="30" cy="51" r="1.8" fill="#fff" opacity=".7"/></svg>`,
+ watches:`<svg viewBox="0 0 64 64"><defs><linearGradient id="ws" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F4F8"/><stop offset="1" stop-color="#9AA3B0"/></linearGradient><radialGradient id="wf" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E7EC"/></radialGradient></defs><rect x="24" y="7" width="16" height="15" rx="4" fill="url(#ws)"/><rect x="24" y="42" width="16" height="15" rx="4" fill="url(#ws)"/><circle cx="32" cy="32" r="17" fill="url(#ws)"/><circle cx="32" cy="32" r="13.5" fill="url(#wf)"/><circle cx="32" cy="32" r="13.5" fill="none" stroke="#C8102E" stroke-width="1"/><path d="M32 32V23M32 32l6.5 3.5" stroke="#1B1A18" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="32" r="2" fill="#C8102E"/><rect x="47" y="30" width="4" height="4" rx="1" fill="url(#ws)"/></svg>`,
+ bracelets:`<svg viewBox="0 0 64 64"><defs><linearGradient id="brg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCEFC0"/><stop offset=".5" stop-color="#E3B948"/><stop offset="1" stop-color="#A9760D"/></linearGradient><radialGradient id="brgem" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#6FB0DA"/></radialGradient></defs><ellipse cx="32" cy="36" rx="21" ry="16" fill="none" stroke="url(#brg1)" stroke-width="6.5"/><ellipse cx="32" cy="36" rx="21" ry="16" fill="none" stroke="#fff" stroke-width="1.2" opacity=".4"/><circle cx="32" cy="20" r="7" fill="url(#brgem)" stroke="#4E93BE" stroke-width="1"/><circle cx="30" cy="18" r="1.8" fill="#fff" opacity=".8"/><circle cx="13" cy="33" r="3" fill="#C8102E"/><circle cx="51" cy="33" r="3" fill="#C8102E"/></svg>`,
+ bangles:`<svg viewBox="0 0 64 64"><defs><linearGradient id="bag1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCEFC0"/><stop offset=".5" stop-color="#E3B948"/><stop offset="1" stop-color="#A9760D"/></linearGradient></defs><ellipse cx="25" cy="32" rx="12" ry="19" fill="none" stroke="url(#bag1)" stroke-width="5"/><ellipse cx="39" cy="32" rx="12" ry="19" fill="none" stroke="url(#bag1)" stroke-width="5"/><ellipse cx="25" cy="32" rx="12" ry="19" fill="none" stroke="#fff" stroke-width="1" opacity=".35"/><circle cx="32" cy="14" r="2.4" fill="#C8102E"/><circle cx="32" cy="50" r="2.4" fill="#C8102E"/></svg>`,
+ earrings:`<svg viewBox="0 0 64 64"><defs><linearGradient id="eg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCEFC0"/><stop offset="1" stop-color="#B8860B"/></linearGradient><radialGradient id="edrop" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FF6B84"/><stop offset="1" stop-color="#C8102E"/></radialGradient></defs><path d="M20 16a7 7 0 0 1 13 0" fill="none" stroke="url(#eg1)" stroke-width="2.6"/><path d="M39 16a7 7 0 0 1 13 0" fill="none" stroke="url(#eg1)" stroke-width="2.6"/><circle cx="26.5" cy="26" r="5.5" fill="url(#eg1)"/><circle cx="45.5" cy="26" r="5.5" fill="url(#eg1)"/><path d="M26.5 31l-4.5 15h9zM45.5 31l-4.5 15h9z" fill="url(#edrop)"/><circle cx="25" cy="24" r="1.4" fill="#fff" opacity=".7"/><circle cx="44" cy="24" r="1.4" fill="#fff" opacity=".7"/></svg>`,
+ sets:`<svg viewBox="0 0 64 64"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCEFC0"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs><path d="M11 46l4-24 11 13 6-17 6 17 11-13 4 24z" fill="url(#sg1)" stroke="#A9760D" stroke-width="1.4" stroke-linejoin="round"/><rect x="11" y="46" width="42" height="6" rx="2.5" fill="#B8860B"/><circle cx="15" cy="20" r="3.2" fill="#C8102E"/><circle cx="32" cy="12" r="4" fill="#C8102E"/><circle cx="49" cy="20" r="3.2" fill="#C8102E"/><circle cx="31" cy="11" r="1.2" fill="#fff" opacity=".7"/></svg>`,
+ bars:`<svg viewBox="0 0 64 64"><defs><linearGradient id="gb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCEBA6"/><stop offset=".5" stop-color="#E9BE4C"/><stop offset="1" stop-color="#C0901A"/></linearGradient><linearGradient id="gb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDF3C8"/><stop offset="1" stop-color="#D4A62A"/></linearGradient></defs><path d="M15 31h34l6 19H9z" fill="url(#gb1)" stroke="#A9760D" stroke-width="1.4" stroke-linejoin="round"/><path d="M21 17h22l6 14H15z" fill="url(#gb2)" stroke="#A9760D" stroke-width="1.4" stroke-linejoin="round"/><path d="M21 17h22l1.5 4H19.5z" fill="#fff" opacity=".45"/><text x="32" y="43" text-anchor="middle" font-size="7.5" fill="#8A6A10" font-family="Fredoka,sans-serif" font-weight="700">999.9</text></svg>`
+};
+
+const CATS=[
+ {id:"diamonds",bg:"#EAF3F7"},{id:"rings",bg:"#FBEFF1"},{id:"necklaces",bg:"#F7F1E6"},
+ {id:"watches",bg:"#ECEFF3"},{id:"bracelets",bg:"#F7EFE6"},{id:"bangles",bg:"#FBF4E2"},
+ {id:"earrings",bg:"#F3EEF7"},{id:"sets",bg:"#FBF1E9"},{id:"bars",bg:"#FBF5DE"}
+];
+
+const TXT={
+ en:{dir:"ltr",tag:"The treasure market",search:"Search diamonds, gold, watches…",
+     searchpre:"Search",flips:[["for diamonds","💎"],["for watches","⌚"],["for gold bars","🥇"],["for bracelets","📿"],["for necklaces","📿"],["for bridal sets","👑"],["for rings","💍"],["on Kanzae","🔍"]],
+     featured:"Piece of the day",browse:"The collection",all:"All",listings:"pieces",verified:"Verified",
+     call:"Call store",wa:"WhatsApp",weight:"Weight",posted:"Listed",today:"today",days:"days ago",
+     more:"More from this house",making:"Making charge included",empty:"Nothing here yet.",gold:"Gold 24K",
+     home:"Explore",fav:"Saved",add:"List",chats:"Enquiries",menu:"Language",
+     cats:{diamonds:"Diamonds",rings:"Rings",necklaces:"Necklaces",bangles:"Bangles",earrings:"Earrings",sets:"Bridal Sets",bars:"Gold Bars",bracelets:"Bracelets",watches:"Watches",all:"All"}},
+ ar:{dir:"rtl",tag:"سوق الكنوز",search:"ابحث عن ألماس، ذهب، ساعات…",
+     searchpre:"ابحث",flips:[["عن ألماس","💎"],["عن ساعات","⌚"],["عن سبائك","🥇"],["عن أساور","📿"],["عن قلائد","📿"],["عن أطقم عرايس","👑"],["عن خواتم","💍"],["في كنز","🔍"]],
+     featured:"قطعة اليوم",browse:"المجموعة",all:"الكل",listings:"قطعة",verified:"موثّق",
+     call:"اتصل بالمتجر",wa:"واتساب",weight:"الوزن",posted:"نُشر",today:"اليوم",days:"أيام",
+     more:"المزيد من هذا المتجر",making:"شامل المصنعية",empty:"لا توجد قطع بعد.",gold:"ذهب عيار ٢٤",
+     home:"استكشف",fav:"المحفوظة",add:"إضافة",chats:"الاستفسارات",menu:"اللغة",
+     cats:{diamonds:"ألماس",rings:"خواتم",necklaces:"قلائد",bangles:"غوايش",earrings:"أقراط",sets:"أطقم عرايس",bars:"سبائك",bracelets:"أساور",watches:"ساعات",all:"الكل"}}
+};
+</script>
+
+<div id="splash">
+  <div class="kmark">Kanz<span class="dot">ae</span></div>
+  <div class="kar">كنز</div>
+  <div class="kline"></div>
+  <div class="ktag" id="splashtag">The treasure market</div>
+  <div class="langrow">
+    <button class="langbtn" onclick="start('ar')"><div class="big ar">العربية</div><div class="sub">Arabic</div></button>
+    <button class="langbtn" onclick="start('en')"><div class="big serif">English</div><div class="sub">English</div></button>
+  </div>
+</div>
+
+<div id="app">
+  <header><div class="hwrap">
+    <div class="wordmark">Kanz<span class="dot">ae</span></div>
+    <div class="rate" id="rate"></div>
+    <button class="langtog" id="langtog" onclick="toggleLang()"></button>
+  </div></header>
+
+  <div class="wrap">
+    <div class="searchrow">
+      <span class="searchicon" id="searchicon">🔍</span>
+      <input id="searchbox" oninput="onSearch()">
+      <div class="searchghost" id="searchghost">
+        <span class="sgstatic" id="sgstatic"></span>
+        <span class="sgflipwrap"><span class="sgword" id="sgword"></span></span>
+      </div>
+    </div>
+    <div class="rail" id="rail"></div>
+    <div class="hero" id="hero" style="display:none"></div>
+    <div class="sectrow"><div class="secttl serif" id="secttl"></div><div class="sectcount" id="sectcount"></div></div>
+    <div class="sectbar"></div>
+    <div id="grid"></div>
+  </div>
+</div>
+
+<div id="nav" style="display:none">
+  <button class="navb on" onclick="resetAll()"><span class="ic">◇</span><span id="lb-home"></span></button>
+  <button class="navb" onclick="alert('Saved pieces — coming soon')"><span class="ic">♡</span><span id="lb-fav"></span></button>
+  <button class="navb navadd" onclick="alert('List your piece — coming soon')"><span class="ic">+</span><span id="lb-add" style="margin-top:2px"></span></button>
+  <button class="navb" onclick="alert('Enquiries — coming soon')"><span class="ic">✉</span><span id="lb-chats"></span></button>
+  <button class="navb" onclick="toggleLang()"><span class="ic">⇄</span><span id="lb-menu"></span></button>
+</div>
+
+<div id="overlay" onclick="if(event.target===this)closeSheet()">
+  <div id="sheet">
+    <div class="hero2"><img id="dimg" alt=""><button id="xbtn" onclick="closeSheet()">✕</button></div>
+    <div class="sbody">
+      <div class="tags" id="dtags"></div>
+      <h2 id="dttl" class="serif"></h2>
+      <div id="dprice"></div>
+      <div id="dmeta"></div>
+      <p id="ddesc"></p>
+      <div class="storecard">
+        <div class="srow">
+          <div class="savatar" id="savatar"></div>
+          <div><div class="sname" id="sname"></div><div class="sarea" id="sarea"></div></div>
+        </div>
+        <div class="cbtns">
+          <a class="callbtn" id="callbtn"></a>
+          <a class="wabtn" id="wabtn" target="_blank"></a>
+        </div>
+      </div>
+      <div class="morettl" id="morettl"></div>
+      <div id="more"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let lang="en", curCat=null;
+const $=id=>document.getElementById(id);
+const t=()=>TXT[lang];
+const fmt=n=>"AED "+n.toLocaleString(lang==="ar"?"ar-EG":"en-US");
+const purity=k=>k===24?"999":k===22?"916":k===21?"875":"750";
+
+function setImg(el,srcs,i=0){el.src=srcs[i];
+  el.onerror=()=>{if(i+1<srcs.length)setImg(el,srcs,i+1);else{el.removeAttribute("src");el.style.background="#EFE9E1";}};}
+
+function start(l){lang=l;$("splash").style.opacity=0;
+  setTimeout(()=>{$("splash").style.display="none";$("app").style.display="block";$("nav").style.display="flex";},500);
+  renderAll();}
+function toggleLang(){lang=lang==="en"?"ar":"en";renderAll();}
+function resetAll(){curCat=null;$("searchbox").value="";renderAll();window.scrollTo(0,0);}
+
+function renderChrome(){
+  document.body.dir=t().dir;
+  $("splashtag").textContent=t().tag;
+  $("rate").innerHTML=t().gold+" · <b>AED 402.50/g</b>";
+  $("langtog").textContent=lang==="en"?"عربي":"EN";
+  $("searchbox").placeholder="";
+  $("sgstatic").textContent=t().searchpre;
+  updateGhost();
+  restartFlip();
+  $("lb-home").textContent=t().home;$("lb-fav").textContent=t().fav;
+  $("lb-add").textContent=t().add;$("lb-chats").textContent=t().chats;$("lb-menu").textContent=t().menu;
+}
+
+let flipTimer=null, flipIdx=0;
+function updateGhost(){
+  const box=$("searchbox"), ghost=$("searchghost"), icon=$("searchicon");
+  const active=(document.activeElement===box)||(box.value||"").length>0;
+  ghost.classList.toggle("hide",active);
+  // when typing, show a plain search icon
+  if(active){icon.textContent="🔍";}
+}
+function restartFlip(){
+  if(flipTimer)clearInterval(flipTimer);
+  const words=t().flips; flipIdx=0;
+  const set=()=>{
+    const [word,emoji]=words[flipIdx];
+    const w=$("sgword");w.textContent=word;
+    w.style.animation="none";void w.offsetWidth;w.style.animation="flipword .5s ease";
+    if((($("searchbox").value||"").length===0)&&document.activeElement!==$("searchbox")) $("searchicon").textContent=emoji;
+  };
+  set();
+  flipTimer=setInterval(()=>{flipIdx=(flipIdx+1)%words.length;set();},1500);
+}
+
+function renderRail(){
+  const r=$("rail");r.innerHTML="";
+  CATS.forEach(c=>{
+    const b=document.createElement("button");
+    const on=(curCat===c.id);
+    b.className="cattile"+(on?" on":"");
+    b.innerHTML='<div class="cicon">'+ICONS[c.id]+'</div><div class="clab">'+t().cats[c.id]+'</div>';
+    b.onclick=()=>{curCat=(curCat===c.id?null:c.id);$("searchbox").value="";renderAll();window.scrollTo(0,0);};
+    r.appendChild(b);
+  });
+}
+
+function renderHero(){
+  const h=$("hero");
+  if(curCat||($("searchbox").value||"").trim()){h.style.display="none";return;}
+  const it=ITEMS.find(x=>x.feat)||ITEMS[0];
+  const s=STORES[it.s];
+  h.style.display="grid";
+  h.innerHTML='<div class="himg"><img alt=""></div>'+
+    '<div class="hmeta"><div class="heye">'+t().featured+'</div>'+
+      '<div class="httl serif">'+it.t[lang]+'</div>'+
+      '<div class="hprice serif">'+fmt(it.p)+'</div>'+
+      '<div class="hstore">'+s[lang]+' · 📍 '+s.area[lang]+'</div></div>';
+  setImg(h.querySelector("img"),it.img);
+  h.onclick=()=>openSheet(it);
+}
+
+function renderGrid(){
+  const q=($("searchbox").value||"").trim().toLowerCase();
+  let list=ITEMS.slice();
+  if(q){
+    $("secttl").textContent="“"+$("searchbox").value+"”";
+    list=list.filter(it=>(it.t.en+" "+it.t.ar+" "+t().cats[it.cat]+" "+STORES[it.s].en).toLowerCase().includes(q));
+  }else if(curCat){
+    $("secttl").textContent=t().cats[curCat];
+    list=list.filter(it=>it.cat===curCat);
+  }else{
+    $("secttl").textContent=t().browse;
+  }
+  $("sectcount").textContent=list.length+" "+t().listings;
+  const g=$("grid");g.innerHTML="";
+  if(!list.length){g.innerHTML='<div id="empty"><div class="es">◇</div>'+t().empty+'</div>';return;}
+  list.forEach((it,i)=>{
+    const s=STORES[it.s];const isGold=it.cat!=="watches";
+    const c=document.createElement("div");c.className="card";c.style.animationDelay=Math.min(i*35,350)+"ms";
+    c.innerHTML='<div class="ph"><img alt="">'+
+        '<span class="tagchip">'+(isGold?it.k+"K":t().cats.watches)+'</span>'+
+        (s.v?'<span class="vchip">✓ '+t().verified+'</span>':'')+'</div>'+
+      '<div class="body"><div class="cttl">'+it.t[lang]+'</div>'+
+        '<div class="cprice">'+fmt(it.p)+'</div>'+
+        '<div class="cstore"><span>'+s[lang]+'</span><span>'+(isGold?it.w+"g":"")+'</span></div></div>';
+    setImg(c.querySelector("img"),it.img);
+    c.onclick=()=>openSheet(it);
+    g.appendChild(c);
+  });
+}
+
+function renderAll(){renderChrome();renderRail();renderHero();renderGrid();}
+function onSearch(){updateGhost();renderHero();renderGrid();}
+document.addEventListener("DOMContentLoaded",()=>{
+  const box=$("searchbox");
+  box.addEventListener("focus",updateGhost);
+  box.addEventListener("blur",updateGhost);
+});
+
+function openSheet(it){
+  const s=STORES[it.s];const isGold=it.cat!=="watches";
+  setImg($("dimg"),it.img);
+  $("dtags").innerHTML=(isGold
+      ?'<span class="tag red">'+it.k+'K · '+purity(it.k)+'</span><span class="tag">'+t().weight+': '+it.w+'g</span>'
+      :'<span class="tag red">'+t().cats.watches+'</span>')
+    +'<span class="tag">'+t().cats[it.cat]+'</span>';
+  $("dttl").textContent=it.t[lang];
+  $("dprice").textContent=fmt(it.p);
+  $("dmeta").textContent=(isGold?t().making+" · ":"")+t().posted+" "+(it.days===0?t().today:it.days+" "+t().days);
+  $("ddesc").textContent=it.d[lang];
+  $("savatar").textContent=s[lang].charAt(0);
+  $("sname").innerHTML=s[lang]+(s.v?' <span class="v">✓ '+t().verified+'</span>':'');
+  $("sarea").textContent="📍 "+s.area[lang];
+  $("callbtn").textContent="📞 "+t().call+" · "+s.phone;
+  $("callbtn").href="tel:"+s.phone.replace(/\s/g,"");
+  $("wabtn").textContent=t().wa;$("wabtn").href="https://wa.me/"+s.wa;
+  $("morettl").textContent=t().more;
+  const m=$("more");m.innerHTML="";
+  ITEMS.filter(x=>x.s===it.s&&x.id!==it.id).slice(0,3).forEach(x=>{
+    const d=document.createElement("div");d.className="mini";
+    d.innerHTML='<img alt=""><div class="mb"><div class="mt">'+x.t[lang]+'</div><div class="mp">'+fmt(x.p)+'</div></div>';
+    setImg(d.querySelector("img"),x.img);d.onclick=()=>openSheet(x);m.appendChild(d);
+  });
+  $("overlay").style.display="flex";document.body.style.overflow="hidden";
+}
+function closeSheet(){$("overlay").style.display="none";document.body.style.overflow="";}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();});
+</script>
+</body>
+</html>
